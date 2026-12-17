@@ -10,7 +10,10 @@ The study was pre-registered:
 
 The results are reported whichever way they came out.
 
-> **Run it yourself** in a few minutes: see [Run the app](#run-the-app). It starts on **synthetic data**: an illustrative market generated with hand-set parameters, not market history.
+> ### [▶ Try Black Swan live](https://apariona.github.io/Portfolio-Risk-Modeling-Analytics-/)
+> Nothing to install: it runs entirely in your browser. Build a portfolio, stress it, see which risk models break and replay its correlations. The first visit downloads about 15 MB; later visits start in seconds.
+>
+> The live version uses **synthetic data**: an illustrative market generated with hand-set parameters, not market history. To run it yourself, see [Run the app](#run-the-app).
 
 ## Findings
 
@@ -93,6 +96,8 @@ docker run -p 7860:7860 black-swan
 
 Open http://localhost:7860.
 </details>
+
+**How the live version works.** The [GitHub Pages site](https://apariona.github.io/Portfolio-Risk-Modeling-Analytics-/) runs the same Python engine (`blackswan/` and `api/`) inside the browser with [Pyodide](https://pyodide.org), Python compiled to WebAssembly. Your browser does every calculation, so nothing is sent to a server. A CI check answers the same requests in both and requires identical status codes, structure, strings and counts, with floating-point values within rounding (DECISIONS D-023).
 
 **Run the tests:** `python -m unittest discover -s tests`, using the Python in `.venv`. Real-data tests skip themselves when no data is present.
 

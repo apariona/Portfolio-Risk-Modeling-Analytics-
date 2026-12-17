@@ -1,3 +1,4 @@
+import { IN_BROWSER, useEngineStatus } from "./engine/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGet, type Meta } from "./api";
 import { StoreProvider, useStore } from "./store";
@@ -26,8 +27,33 @@ const routeFromHash = (): Route => {
 export default function App() {
   const meta = useGet<Meta>("/api/meta");
   if (meta.error) return <div className="ws"><p className="status err" role="alert">⚠ The analysis service is not reachable: {meta.error.message}</p></div>;
-  if (!meta.data) return <div className="ws"><p className="status"><span className="pulse" /> Opening the desk…</p></div>;
+  if (!meta.data) return IN_BROWSER ? <EngineLoading /> : <div className="ws"><p className="status"><span className="pulse" /> Opening the desk…</p></div>;
   return <StoreProvider meta={meta.data}><Shell /></StoreProvider>;
+}
+
+/** First visit to the GitHub Pages build: the Python engine downloads once (then the browser caches it). */
+function EngineLoading() {
+  const s = useEngineStatus();
+  return (
+    <main className="ws boot" id="main">
+      <div className="boot-card">
+        <div className="cap">Black Swan · portfolio risk lab</div>
+        <h1 className="title">Starting the risk engine in your browser</h1>
+        <p className="lede">Every calculation runs here, on your own computer, using the same Python engine as the research. The first visit downloads about 15 MB; later visits start in seconds.</p>
+        {s.error ? (
+          <p className="status err" role="alert">⚠ The engine could not start: {s.error} Try reloading the page, or a current version of Chrome, Edge, Firefox or Safari.</p>
+        ) : (
+          <>
+            <div className="boot-bar" role="progressbar" aria-valuemin={0} aria-valuemax={s.steps} aria-valuenow={s.step} aria-label="Starting the engine">
+              <span style={{ width: `${(Math.max(s.step, 0.4) / s.steps) * 100}%` }} />
+            </div>
+            <p className="status" aria-live="polite"><span className="pulse" /> {s.text}…</p>
+          </>
+        )}
+        <p className="hint">Synthetic data: an illustrative market generated with hand-set parameters, not market history.</p>
+      </div>
+    </main>
+  );
 }
 
 interface Command { group: string; label: string; hint?: string; run: () => void }

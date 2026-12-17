@@ -1,3 +1,4 @@
+import { browserRequest, IN_BROWSER } from "./engine/client";
 import { useEffect, useRef, useState } from "react";
 
 export type Kind = "observed" | "hypothetical";
@@ -87,13 +88,23 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public setting?: string) { super(message); }
 }
 
+/** One request to the API: the Python server, or in the GitHub Pages build the same Python engine running in
+ *  the browser (engine/client.ts). Both return the same status codes and JSON. */
+async function transport(url: string, init?: RequestInit): Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> {
+  if (IN_BROWSER) {
+    const r = await browserRequest(url, init);
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => JSON.parse(r.text) };
+  }
+  return fetch(url, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+  const res = await transport(url, init);
   if (!res.ok) {
     let message = `Request failed (${res.status}).`, setting: string | undefined;
     try {
-      const body = await res.json();
-      if (body?.code === "refused") { message = body.message; setting = body.setting ?? undefined; }
+      const body = (await res.json()) as { code?: string; message?: string; setting?: string | null; detail?: unknown };
+      if (body?.code === "refused") { message = body.message ?? message; setting = body.setting ?? undefined; }
       else if (Array.isArray(body?.detail)) message = body.detail.map((d: { msg: string }) => d.msg).join("; ");
     } catch { /* keep the generic message */ }
     throw new ApiError(message, res.status, setting);

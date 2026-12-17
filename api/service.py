@@ -118,7 +118,7 @@ def _key(weights):
 
 def allocation(weights):
     w = an.weight_vector(panel(), weights)
-    w = w[w > 0].sort_values(ascending=False)
+    w = w[w > 0].sort_values(ascending=False, kind="stable")   # ties keep label order on every NumPy build
     return [{"label": k, "name": NAMES.get(k, k), "weight": float(v)} for k, v in w.items()]
 
 

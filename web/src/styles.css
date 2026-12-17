@@ -337,3 +337,9 @@ button.cell:hover { border-color: var(--control-edge); }
 /* Wide comparison tables scroll inside their panel on narrow screens instead of widening the page. */
 @media (max-width: 900px) { .panel:has(> table.data) { overflow-x: auto; } }
 .lab-grid > *, .two > * { min-width: 0; }
+
+/* First visit to the browser-engine build. */
+.boot { min-height: 70vh; display: grid; place-items: center; }
+.boot-card { max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
+.boot-bar { height: 4px; background: var(--hairline); border-radius: 2px; overflow: hidden; }
+.boot-bar span { display: block; height: 100%; background: var(--ivory); transition: width .6s ease; }

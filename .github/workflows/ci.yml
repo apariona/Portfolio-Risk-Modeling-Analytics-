@@ -42,3 +42,24 @@ jobs:
           python3 -c "import json; m = json.load(open('meta.json')); assert m['data_mode'] == 'synthetic', m['data_mode']; print('data_mode:', m['data_mode'])"
           curl -sf http://localhost:7860/ | grep -q '<div id="root">'
           curl -sf -X POST http://localhost:7860/api/overview -H 'content-type: application/json' -d '{"portfolio":"syn_broad"}' > /dev/null
+  browser-engine:
+    runs-on: ubuntu-latest
+    env:
+      BLACKSWAN_DATA: synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          python -m pip install -r requirements-app.txt
+          cd tests/browser_engine && npm install --no-save --no-audit --no-fund pyodide@0.27.7
+      - name: Answer the same requests in the browser engine and on the native server
+        run: |
+          python web/engine/pack_engine.py engine.zip
+          node tests/browser_engine/run_pyodide.mjs engine.zip tests/browser_engine/requests.json pyodide_out.json
+          python tests/browser_engine/compare.py tests/browser_engine/requests.json pyodide_out.json

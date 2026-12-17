@@ -326,3 +326,8 @@ Status: implemented and tested by Claude; independently unreviewed (D-006). Not 
 - **Corrections from ChatGPT's hands-on review** (D-022): exact histogram readouts with approximation and bound markers; explicit stale and refused labelling in every workspace; overflow-safe custom weights; the illustrative-names disclosure in the Builder.
 - **Checks:** 177 tests pass in synthetic mode (13 skipped) and real mode. The readout logic matched direct path counts in 319 checks. Browser checks covered a simulated refusal, the Keep block, the readouts and all five workspaces at phone width with no horizontal overflow. Version 1.0.0.
 
+## Published, and a live version in the browser · 2026-12-17 (Claude)
+- **Published** v1.0.0 to GitHub as a fresh single-commit history (private development history kept locally), authorised by Alejandro after ChatGPT closed the technical review.
+- **README:** download step, and instructions for Windows, macOS/Linux and Docker. CI builds the container and checks it serves synthetic data.
+- **Live version** (D-023): https://apariona.github.io/Portfolio-Risk-Modeling-Analytics-/ runs the same Python engine in the browser with Pyodide. A CI check compares it with the native server on 19 requests: identical status codes, structure, strings and counts; largest floating-point difference 7.2e-8 relative.
+

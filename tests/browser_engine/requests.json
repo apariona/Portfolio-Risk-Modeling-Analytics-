@@ -1,0 +1,21 @@
+[
+ ["GET","/api/meta",null],
+ ["POST","/api/overview",{"portfolio":"syn_broad"}],
+ ["POST","/api/overview",{"portfolio":"syn_tech","value":250000}],
+ ["POST","/api/reliability",{"portfolio":"syn_broad"}],
+ ["POST","/api/reliability",{"portfolio":"syn_fin_energy"}],
+ ["POST","/api/diversification",{"portfolio":"syn_broad"}],
+ ["POST","/api/diversification",{"portfolio":"custom","weights":{"S01":3,"S09":1,"S30":2}}],
+ ["POST","/api/overview",{"portfolio":"custom","weights":{"S01":3,"S09":1,"S30":2}}],
+ ["POST","/api/scenario",{"portfolio":"syn_broad"}],
+ ["POST","/api/scenario",{"portfolio":"syn_broad","generator":"gaussian","horizon":1,"vol_multiplier":0.25,"corr_stress":0}],
+ ["POST","/api/scenario",{"portfolio":"syn_tech","generator":"bootstrap","horizon":63,"vol_multiplier":5,"corr_stress":1}],
+ ["POST","/api/scenario",{"portfolio":"custom","weights":{"S01":3,"S09":1,"S30":2},"value":2000000,"horizon":5}],
+ ["POST","/api/scenario/generators",{"portfolio":"syn_broad"}],
+ ["POST","/api/overview",{"portfolio":"custom","weights":{"S01":1e308,"S02":1e308}}],
+ ["POST","/api/overview",{"portfolio":"custom","weights":{"Banks":1}}],
+ ["POST","/api/overview",{"portfolio":"custom","weights":{"S01":1e308,"S02":1e-300}}],
+ ["POST","/api/scenario",{"portfolio":"syn_broad","vol_multiplier":6}],
+ ["POST","/api/scenario",{"portfolio":"syn_broad","horizon":64}],
+ ["POST","/api/scenario",{"portfolio":"nope"}]
+]

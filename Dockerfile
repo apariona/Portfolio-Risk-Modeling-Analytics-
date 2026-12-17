@@ -1,6 +1,6 @@
 # Black Swan in a container: synthetic data only, no market data inside or downloaded.
 # Build: docker build -t black-swan .    Run: docker run -p 7860:7860 black-swan    Open: http://localhost:7860
-# Also used for the free hosted demo on Render (see render.yaml), which sets PORT itself.
+# Hosts that set PORT themselves (most container platforms) are supported.
 
 FROM node:22-slim AS web
 WORKDIR /web
