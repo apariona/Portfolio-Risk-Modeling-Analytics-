@@ -1,0 +1,14 @@
+{
+  "protocol_version": "0.2.0-draft",
+  "protocol_status": "draft",
+  "protocol_sha256": "eba779b099d71592e643afd94998b5e16873503309115320e05d8537780f4c7f",
+  "first_date": "1987-01-02",
+  "last_date": "2020-12-31",
+  "days": 8570,
+  "portfolios": [
+    "equal_49",
+    "tech_comms",
+    "fin_re"
+  ],
+  "note": "Development period only; aggregate statistics; independently unreviewed (D-006)."
+}

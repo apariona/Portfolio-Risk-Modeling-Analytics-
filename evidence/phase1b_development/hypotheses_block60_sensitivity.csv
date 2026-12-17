@@ -1,0 +1,4 @@
+id,statement,estimate,lower,upper,interval,outcome
+H1,Technology & Communications: V - C > 0,0.9812011693,0.4150174929,1.802301716,97.5%,supported
+H2,C/T larger for the 49-industry benchmark than for Technology & Communications,0.06507057067,-0.0005964831592,0.1665845846,97.5%,inconclusive
+H3,"Financials & Real Estate: V - C (two-sided, no direction predicted)",1.523408439,0.621661993,2.710288417,95%,reported: V - C above 0

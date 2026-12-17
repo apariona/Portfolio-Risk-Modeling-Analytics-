@@ -1,0 +1,13 @@
+portfolio,model,days,incoherent_pairs_es_below_var
+equal_49,Gaussian,8570,0
+equal_49,EWMA Gaussian,8570,0
+equal_49,Historical,8570,0
+equal_49,FHS,8570,0
+tech_comms,Gaussian,8570,0
+tech_comms,EWMA Gaussian,8570,0
+tech_comms,Historical,8570,0
+tech_comms,FHS,8570,0
+fin_re,Gaussian,8570,0
+fin_re,EWMA Gaussian,8570,0
+fin_re,Historical,8570,0
+fin_re,FHS,8570,0

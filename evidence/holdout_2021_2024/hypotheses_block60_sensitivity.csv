@@ -1,0 +1,4 @@
+id,statement,estimate,lower,upper,interval,interval_direction,replication
+H1,Technology & Communications: V - C > 0,0.6889194733,0.1990069655,1.405334481,97.5%,interval entirely above 0,not contradicted (the holdout cannot confirm)
+H2,C/T larger for the 49-industry benchmark than for Technology & Communications,0.01888061214,-1.045043004,0.7640687636,97.5%,interval includes 0,not contradicted (the holdout cannot confirm)
+H3,"Financials & Real Estate: V - C (two-sided, no direction predicted)",0.4111615869,0.004382788259,0.8356054148,95%,interval entirely above 0,reported (no direction predicted)

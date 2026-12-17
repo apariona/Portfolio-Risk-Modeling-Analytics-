@@ -1,0 +1,18 @@
+{
+  "source": "Nasdaq, Inc. via FRED, Federal Reserve Bank of St. Louis",
+  "series": "NASDAQCOM",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM&cosd=1984-01-01&coed=2020-12-31",
+  "series_page": "https://fred.stlouisfed.org/series/NASDAQCOM",
+  "input_sha256": "860051e2a2b0a42e4a247390ee1e9061cbf13cefa662388ff358f06b346cb2a2",
+  "columns": [
+    "observation_date",
+    "NASDAQCOM"
+  ],
+  "slice_rows": 9653,
+  "missing_closes": 324,
+  "nonmissing_closes": 9329,
+  "first_observed": "1984-01-03",
+  "last_observed": "2020-12-31",
+  "usable_close_to_close_returns": 9328,
+  "role": "Ingestion check only. This series did not contribute to the industry study."
+}

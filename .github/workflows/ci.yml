@@ -1,0 +1,31 @@
+# Tests in synthetic mode: no market data is downloaded or needed. Real-data regression tests skip themselves.
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      BLACKSWAN_DATA: synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -r requirements-app.txt
+      - name: Tests
+        run: python -m unittest discover -s tests
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the interface
+        working-directory: web
+        run: npm ci && npm run build

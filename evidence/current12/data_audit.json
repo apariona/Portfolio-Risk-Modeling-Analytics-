@@ -1,0 +1,67 @@
+{
+  "url": "https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp/12_Industry_Portfolios_Daily_CSV.zip",
+  "sha256": "0c26ec29d943a559afe70205947e7053ab5d97687c808dea7da5fb0958c76d08",
+  "zip_bytes": 1095361,
+  "member": "12_Industry_Portfolios_Daily.csv",
+  "provider_header": "This file was created using the 202610 CRSP database.",
+  "panels": {
+    "value": {
+      "rows": 26360,
+      "columns": 12,
+      "labels": [
+        "NoDur",
+        "Durbl",
+        "Manuf",
+        "Enrgy",
+        "Chems",
+        "BusEq",
+        "Telcm",
+        "Utils",
+        "Shops",
+        "Hlth",
+        "Money",
+        "Other"
+      ],
+      "first_date": "1926-07-01",
+      "last_date": "2026-10-30",
+      "sentinels": {
+        "-99.99": 0,
+        "-999": 0
+      },
+      "blank_cells": 0,
+      "missing_cells": 0,
+      "incomplete_rows": 0,
+      "last_incomplete_date": null,
+      "missing_cells_since_1984": 0
+    },
+    "equal": {
+      "rows": 26360,
+      "columns": 12,
+      "labels": [
+        "NoDur",
+        "Durbl",
+        "Manuf",
+        "Enrgy",
+        "Chems",
+        "BusEq",
+        "Telcm",
+        "Utils",
+        "Shops",
+        "Hlth",
+        "Money",
+        "Other"
+      ],
+      "first_date": "1926-07-01",
+      "last_date": "2026-10-30",
+      "sentinels": {
+        "-99.99": 0,
+        "-999": 0
+      },
+      "blank_cells": 0,
+      "missing_cells": 0,
+      "incomplete_rows": 0,
+      "last_incomplete_date": null,
+      "missing_cells_since_1984": 0
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "protocol_version": "1.0.0",
+  "status": "frozen",
+  "note": "FROZEN 2026-12-16 at version 1.0.0 by joint approval of Alejandro and ChatGPT after independent review of freeze candidate 1.0.0-rc1 (D-020); the canonical SHA-256 is recorded in protocol/FROZEN_SHA256. The holdout is scored once, by holdout_study.py, only after Alejandro separately authorizes it. Records the Phase 0 configuration, Phase I-A validation methods, the Phase I-B decisions approved 2026-12-15 (D-010 to D-013) and their implementation in M5 (D-015), with the corrections approved 2026-12-16 after ChatGPT's independent review (D-016; D-014 addendum). The Phase I-B hypotheses were pre-specified (0.2.0-draft, commit 8484817) before any Phase I-B result was computed, but after the Phase 0 development-baseline work, so this is not a blind experiment. Holdout scoring requires status 'frozen', the committed protocol/FROZEN_SHA256 record and a typed confirmation of the hash (docs/DECISIONS.md D-007).",
+  "data": {
+    "source": "archive49",
+    "provider": "Kenneth R. French Data Library, 49 Industry Portfolios, daily, value-weighted section",
+    "url": "https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp_202412/49_Industry_Portfolios_daily_CSV.zip",
+    "sha256": "18c29af8ef5b7eb41a8d8e6c7653ac9319c9d3e7c27d88c252432fd1e08e2342",
+    "units": "decimal simple returns",
+    "missing_markers": [-99.99, -999]
+  },
+  "periods": {
+    "warmup_start": "1984-01-01",
+    "development": ["1987-01-01", "2020-12-31"],
+    "holdout": ["2021-01-01", "2024-12-31"],
+    "holdout_rule": "Score once, after this protocol is frozen, with authorization verified against protocol/FROZEN_SHA256. Pre-2021 data may be used as warm-up for holdout forecasts.",
+    "replay_episodes": {
+      "October 1987": ["1987-10-01", "1987-10-31"],
+      "Dot-com years": ["2000-01-01", "2002-12-31"],
+      "GFC autumn": ["2008-09-01", "2008-12-31"],
+      "COVID onset": ["2020-02-01", "2020-03-31"]
+    },
+    "replay_comparison": "Immediately preceding window with the same number of trading days. Descriptive only; episodes were chosen with hindsight and are excluded from model selection."
+  },
+  "forecast": {
+    "horizon_days": 1,
+    "confidence": 0.99,
+    "window": 500,
+    "mean": "zero",
+    "exception_rule": "realized loss strictly greater than the forecast threshold",
+    "rebalancing": "daily to target weights; no costs, taxes or market impact"
+  },
+  "models": {
+    "Gaussian": {"status": "baseline", "definition": "z(confidence) * sqrt(mean of squared losses over the previous 500 days)"},
+    "Historical": {"status": "baseline", "definition": "order statistic ceil((window + 1) * confidence) of the previous 500 losses (496th smallest)"},
+    "EWMA Gaussian": {"status": "baseline", "decay": 0.94, "definition": "z(confidence) * sqrt(sum of normalized weights decay^j * squared loss), j = 0 most recent, 500 terms"},
+    "V1C0": {"status": "implemented (M5, D-015)", "definition": "industry EWMA volatilities with 500-day equal-weight zero-mean correlation"},
+    "V0C1": {"status": "implemented (M5, D-015)", "definition": "500-day equal-weight industry volatilities with EWMA zero-mean correlation"},
+    "FHS": {"status": "implemented (M5, D-015)", "initialization_days": 250, "definition": "portfolio sigma from one recursive EWMA (decay 0.94) started with the mean square of the first 250 losses; 99% VaR = sigma_t times the rank-496 standardized residual of the previous 500; 97.5% VaR = sigma_t times rank 488 (D-016); ES = sigma_t times the 12.5-observation fractional-tail mean"},
+    "ES_97.5": {"status": "implemented (M5, D-015; D-016)", "level": 0.975, "empirical_var_rank": "ceil(window * 0.975) = 488 for Historical and FHS (D-016); the 99% rank 496 is unchanged", "definition": "97.5% VaR and ES for Gaussian, EWMA, Historical (12.5-observation fractional tail) and FHS; FZ0 joint scoring (requires ES >= VaR and ES > 0; incoherent pairs are refused, never altered); McNeil-Frey exceedance test, one-sided centred iid bootstrap, 4000 resamples, seed 20261214, p = (1 + #{bootstrap >= observed}) / (B + 1), approximate; Historical uses the rolling Gaussian sigma as its ex-ante scale"}
+  },
+  "monte_carlo": {
+    "status": "approved product capability (B7); excluded from holdout evaluation (B8)",
+    "generators": ["multivariate normal", "multivariate Student-t (df estimated on the selected lookback)", "block bootstrap of whole cross-sectional days"],
+    "horizons_days": [1, 63],
+    "rebalancing": "daily to target weights; portfolio value compounds daily simple returns",
+    "validation": "development-period multi-day losses only: non-overlapping 10-day windows from 1987-01-02, each calibrated on the previous 500 days; refused if fewer prior days exist",
+    "covariance": "population covariance (ddof = 0) of daily log returns over the calibration window (D-014 addendum, 2026-12-16)",
+    "stress": "S' = D_k [(1 - lambda) R + lambda 11'] D_k on log returns; bootstrap rows mapped by T = S^-1/2 (S^1/2 S' S^1/2)^1/2 S^-1/2; any achieved covariance must match its target within relative error 1e-8, otherwise the run is refused"
+  },
+  "portfolios": {
+    "equal_49": {"status": "baseline", "description": "1/49 in each value-weighted industry sleeve", "weights": null},
+    "tech_comms": {
+      "status": "approved - primary concentrated case (D-004)",
+      "display_name": "Technology & Communications",
+      "description": "Equal weights: Computer Software, Computers, Electronic Equipment (label 'Chips', includes communications and defense electronics), Communication (telecom plus broadcasting and cable). TMT-style; media only partly covered; IT services (SIC 7374, 7376-7379) are in BusSv and excluded.",
+      "weights": {"Softw": 0.25, "Hardw": 0.25, "Chips": 0.25, "Telcm": 0.25}
+    },
+    "fin_re": {
+      "status": "approved - pre-registered secondary robustness case (D-004)",
+      "display_name": "Financials & Real Estate",
+      "description": "Equal weights: Banking (includes non-depository credit), Insurance, Real Estate (operators and developers; excludes REITs), Trading (brokers, exchanges, investment offices, REITs, trusts).",
+      "weights": {"Banks": 0.25, "Insur": 0.25, "RlEst": 0.25, "Fin": 0.25}
+    },
+    "metals_industrial": {
+      "status": "exploratory dashboard preset - not part of any evaluation or hypothesis",
+      "display_name": "Metals & Industrials",
+      "weights": {"Mines": 0.10, "Steel": 0.20, "FabPr": 0.20, "Mach": 0.20, "ElcEq": 0.10, "Autos": 0.10, "Cnstr": 0.10}
+    }
+  },
+  "portfolio_disclosures": [
+    "Industries follow French's 49-industry SIC definitions (Siccodes49.txt, checked 2026-12-15); classification uses Compustat SIC codes, which can be stale.",
+    "Value weighting within industries lets a few large firms dominate a sleeve; composition drifts over 1984-2024 (e.g. Software was small in the mid-1980s; AT&T divestiture January 1984).",
+    "The collaborators know of salient holdout-period events (2022 technology sell-off, 2023 regional-bank failures); the holdout is not blind to portfolio choice."
+  ],
+  "hypotheses": {
+    "definitions": "Per portfolio, S(cell) = mean 99% quantile loss (bp) for cells V0C0, V1C0, V0C1, V1C1. V = 0.5*[(S00-S10)+(S01-S11)]; C = 0.5*[(S00-S01)+(S10-S11)]; I = S10+S01-S00-S11; T = S00-S11 = V+C. Paired circular block bootstrap, 20-day blocks, 4000 resamples, dates resampled jointly across cells and portfolios.",
+    "inference": {"binding_block_days": 20, "sensitivity_block_days": 60, "repetitions": 4000, "seed": 20261214, "h1_h2_interval_percentiles": [0.0125, 0.9875], "h3_interval_percentiles": [0.025, 0.975], "h2_ratio": "per paired draw, C/T computed from the resampled means; no draw is discarded; the point ratio is computed only after both T intervals exclude 0", "sensitivity_rule": "the 60-day result is reported beside the binding 20-day result and never replaces it"},
+    "H1": "Technology & Communications: V - C > 0. Supported if the 97.5% interval is entirely above 0; contradicted if entirely below; otherwise inconclusive.",
+    "H2": "C/T larger for equal_49 than for tech_comms. Not evaluable unless both T intervals exclude 0; supported if the 97.5% interval of the difference is entirely above 0; contradicted if entirely below; otherwise inconclusive.",
+    "H3": "Financials & Real Estate: V - C reported with a two-sided 95% interval; no direction predicted.",
+    "confirmatory_period": "development 1987-2020; holdout is a low-power replication that can contradict (interval entirely opposite) but not confirm an unsupported development result",
+    "reporting": "All outcomes are reported regardless of direction."
+  },
+  "scoring": {
+    "quantile_loss": "pinball loss at the forecast confidence, reported as a mean in basis points",
+    "exceptions": ["count", "rate", "adjacent exception pairs"],
+    "backtests": {
+      "kupiec_uc": "LR on all n observations, chi-square(1); exact binomial tails also reported",
+      "christoffersen_ind": "first-order Markov LR on n - 1 transitions, chi-square(1)",
+      "christoffersen_cc": "LR on n - 1 transitions against pi01 = pi11 = p, chi-square(2)",
+      "traffic_light": "rolling 250 observations at 99%: green 0-4, yellow 5-9, red 10+ exceptions; diagnostic only"
+    }
+  },
+  "conditions": {
+    "status": "exploratory, fixed before results (D-015); univariate, not pre-registered",
+    "volatility_ratio": "RMS loss over the previous 21 days / rolling Gaussian sigma (500 days); Calm < 0.8, Turbulent >= 1.25",
+    "correlation_definition": "average pairwise zero-mean correlation, previous 63 days minus previous 500 days; rising > +0.10, falling < -0.10",
+    "volatility_window_days": 21, "correlation_window_days": 63, "calm_below": 0.8, "turbulent_from": 1.25, "correlation_shift": 0.10,
+    "minimum_expected_breaches": 5,
+    "interval": "Clopper-Pearson 95% binomial reference interval; assumes independent breaches"
+  },
+  "uncertainty": {
+    "method": "paired circular block bootstrap of daily quantile-loss differences",
+    "baseline_model": "Gaussian",
+    "block_lengths": [20, 60],
+    "repetitions": 4000,
+    "seed": 20261214,
+    "interval": "2.5% and 97.5% percentiles of the resampled mean difference"
+  },
+  "holdout_analysis": {
+    "status": "binding: frozen with the protocol at 1.0.0 (2026-12-16, D-020)",
+    "run_once": "One authorized run of holdout_study.py, writing only to evidence/holdout_2021_2024/ (no other location is accepted). After authorization and before the source file is read, the run creates RUN_STARTED.json there atomically and refuses if it or any other file already exists. Results are committed as produced, in every direction, with no rerun under changed settings. A failed run keeps its marker; it is reported and diagnosed, and any second attempt needs joint approval. Dry runs refuse every folder inside evidence/.",
+    "targets": "every trading day in the source file from 2021-01-01 to 2024-12-31",
+    "warm_up": "forecasts use data from 1984-01-01 up to the previous trading day; no parameter is re-estimated on holdout data except through each model's own rolling window",
+    "portfolios": [
+      "equal_49",
+      "tech_comms",
+      "fin_re"
+    ],
+    "excluded": "metals_industrial (exploratory preset, not part of any evaluation)",
+    "analyses": {
+      "var99_scorecard": "six models (Gaussian, V1C0, V0C1, EWMA Gaussian, Historical, FHS): breaches, expected, ratio, Kupiec p, Christoffersen independence p, mean quantile loss (bp); the development study's table",
+      "var99_backtests": "every requirement of `scoring`, for the same six models: exception count and rate, adjacent exception pairs (transition count n11), Kupiec LR with exact binomial tails, Christoffersen independence and conditional coverage, and the rolling 250-observation traffic-light summary (diagnostic only)",
+      "es975_scorecard": "as `models.ES_97.5`: Gaussian, EWMA Gaussian, Historical, FHS; breaches, Kupiec p, FZ0 and FZ0 minus Gaussian with a paired 20-day block-bootstrap interval, McNeil-Frey",
+      "es975_coherence": "count of days with ES below VaR for each model and portfolio, as in the development study",
+      "reliability_by_condition": "volatility and correlation conditions as in `conditions`; cells with fewer than 5 expected breaches are reported but not judged",
+      "breach_anatomy": "as in the development study",
+      "contrasts_and_hypotheses": "V, C, I, T and V - C with 20-day (binding) and 60-day (sensitivity) blocks; H1-H3 evaluated with the rules in `hypotheses`, unchanged",
+      "h2_diagnostics": "h2_denominator_diagnostics (bootstrap draws of T: nonfinite, zero, nonpositive, below 0.1 bp, minimum, 0.1% and 1.25% quantiles, median) and h2_ratio_draws (counts of finite, +infinite, -infinite and undefined C/T-difference draws), for both block lengths and whatever the outcome"
+    },
+    "h2_nonfinite_draws": "No draw is discarded and the hypothesis is unchanged. Infinite ratio draws are ordered at the extremes; a percentile whose neighbouring order statistics include an infinite draw takes that infinite value, and the verdict rule is applied to it unchanged. If any draw is undefined (0/0 or nonfinite input), the draws cannot be ordered and H2 is reported as 'not evaluable (k undefined ratio draws)'. With only finite draws the computation is the development study's.",
+    "replication_rule": {
+      "H1": "contradicted if the 97.5% interval lies entirely below 0; otherwise 'not contradicted (the holdout cannot confirm)'",
+      "H2": "not evaluable under the development rule or h2_nonfinite_draws; otherwise contradicted if the 97.5% interval of the difference lies entirely below 0, else 'not contradicted (the holdout cannot confirm)'",
+      "H3": "reported with its two-sided 95% interval; no direction predicted"
+    },
+    "reporting_columns": "Holdout hypothesis files carry no `outcome` column. `interval_direction` keeps the interval's position (entirely above 0, entirely below 0, includes 0, or not evaluable); `replication` gives the conclusion under replication_rule. The word 'supported' is never used for a holdout result.",
+    "power_statement": "About 1,000 target days: roughly 10 expected 99% breaches and 25 expected 97.5% breaches per model. Coverage tests and ES validation have low power; most condition cells will not be judged. A non-rejection is weak evidence.",
+    "outputs": "aggregate CSVs, a run manifest (protocol hash, dates, day count) and RUN_STARTED.json in evidence/holdout_2021_2024/; no daily series",
+    "dry_run": "before the freeze, the identical pipeline runs on a stand-in window inside the development period (2017-01-01 to 2020-12-31, data truncated at 2020-12-31); its output goes to runs/ and is not evidence"
+  }
+}

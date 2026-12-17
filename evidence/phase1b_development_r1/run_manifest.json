@@ -1,0 +1,15 @@
+{
+  "protocol_version": "0.3.0-draft",
+  "protocol_status": "draft",
+  "protocol_sha256": "aa19a22cff640d04acff9e06497d9651ce6851161dc99d6ab8fae53e612e1672",
+  "first_date": "1987-01-02",
+  "last_date": "2020-12-31",
+  "days": 8570,
+  "portfolios": [
+    "equal_49",
+    "tech_comms",
+    "fin_re"
+  ],
+  "revision": "r1 (2026-12-16): corrections agreed after ChatGPT's M1-M5 review; see docs/reviews/2026-12-16-claude-response-and-correction-plan.md",
+  "note": "Development period only; aggregate statistics. Mathematics and implementation independently checked by ChatGPT; real-data results reproduced by Claude only (D-006)."
+}

@@ -1,0 +1,15 @@
+{
+  "run": "holdout (authorized)",
+  "protocol_version": "1.0.0",
+  "protocol_status": "frozen",
+  "protocol_sha256": "91d3f15093288e73751b5c0862a02409aee2d468c04f674bd61c2c78bbcfbc17",
+  "first_date": "2021-01-04",
+  "last_date": "2024-12-31",
+  "days": 1005,
+  "portfolios": [
+    "equal_49",
+    "tech_comms",
+    "fin_re"
+  ],
+  "note": "Aggregate statistics only. Low power: see protocol holdout_analysis.power_statement. Hypothesis files report interval_direction and replication; the holdout cannot confirm."
+}
