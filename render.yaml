@@ -1,0 +1,11 @@
+# Render Blueprint: the free hosted demo, built from the Dockerfile. Synthetic data only.
+services:
+  - type: web
+    name: black-swan
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/meta
+    autoDeploy: true
+    envVars:
+      - key: BLACKSWAN_DATA
+        value: synthetic

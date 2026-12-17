@@ -1,6 +1,6 @@
 # Black Swan in a container: synthetic data only, no market data inside or downloaded.
 # Build: docker build -t black-swan .    Run: docker run -p 7860:7860 black-swan    Open: http://localhost:7860
-# Also used for the hosted demo on Hugging Face Spaces (port 7860, non-root user with UID 1000).
+# Also used for the free hosted demo on Render (see render.yaml), which sets PORT itself.
 
 FROM node:22-slim AS web
 WORKDIR /web
