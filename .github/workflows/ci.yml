@@ -29,3 +29,16 @@ jobs:
       - name: Build the interface
         working-directory: web
         run: npm ci && npm run build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container
+        run: docker build -t black-swan .
+      - name: Start it and check it serves synthetic data
+        run: |
+          docker run -d -p 7860:7860 --name bs black-swan
+          for i in $(seq 1 30); do curl -sf http://localhost:7860/api/meta > meta.json && break; sleep 2; done
+          python3 -c "import json; m = json.load(open('meta.json')); assert m['data_mode'] == 'synthetic', m['data_mode']; print('data_mode:', m['data_mode'])"
+          curl -sf http://localhost:7860/ | grep -q '<div id="root">'
+          curl -sf -X POST http://localhost:7860/api/overview -H 'content-type: application/json' -d '{"portfolio":"syn_broad"}' > /dev/null

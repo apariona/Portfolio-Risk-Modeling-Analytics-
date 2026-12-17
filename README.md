@@ -10,9 +10,7 @@ The study was pre-registered:
 
 The results are reported whichever way they came out.
 
-> **Run it in one line** (Windows, Python 3.12 and Node.js LTS):
-> `powershell -ExecutionPolicy Bypass -File .\start-blackswan.ps1`
-> This starts the app on **synthetic data**: an illustrative market generated with hand-set parameters, not market history.
+> **Run it yourself** in a few minutes: see [Run the app](#run-the-app). It starts on **synthetic data**: an illustrative market generated with hand-set parameters, not market history.
 
 ## Findings
 
@@ -38,19 +36,65 @@ Full record: [docs/HOLDOUT_RESULTS.md](docs/HOLDOUT_RESULTS.md).
 
 ## Run the app
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\start-blackswan.ps1            # synthetic data (the default)
-powershell -ExecutionPolicy Bypass -File .\start-blackswan.ps1 -RealData  # your own local copy of the French archive
+**1. Get the code.** Either clone it:
+
+```bash
+git clone https://github.com/apariona/Portfolio-Risk-Modeling-Analytics-.git black-swan
+cd black-swan
 ```
 
-On first use the script creates `.venv` and builds the interface; after that it starts in seconds. Then open http://localhost:8600. To run the steps by hand:
+or click **Code → Download ZIP** at the top of this page, unzip it and open a terminal in that folder.
+
+**2. Start it.** Pick whichever suits your machine. Each one serves the app at the address shown; open it in your browser.
+
+<details open>
+<summary><b>Windows</b>: needs <a href="https://www.python.org/downloads/">Python 3.12</a> and <a href="https://nodejs.org/">Node.js LTS</a></summary>
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-blackswan.ps1
+```
+
+On first use the script creates `.venv` and builds the interface; after that it starts in seconds. Open http://localhost:8600. Add `-RealData` to use your own local copy of the French archive instead of synthetic data.
+</details>
+
+<details>
+<summary><b>macOS or Linux</b>: needs Python 3.12 and Node.js LTS</summary>
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-app.txt
+(cd web && npm ci && npm run build)
+.venv/bin/python -m uvicorn api.main:app --port 8600
+```
+
+Open http://localhost:8600. For real data, run `export BLACKSWAN_DATA=real` first.
+</details>
+
+<details>
+<summary><b>Windows, step by step</b></summary>
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
 cd web; npm ci; npm run build; cd ..
-.\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8600   # set $env:BLACKSWAN_DATA = "real" first for real data
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8600
 ```
+
+Open http://localhost:8600. For real data, run `$env:BLACKSWAN_DATA = "real"` first.
+</details>
+
+<details>
+<summary><b>Docker</b>: nothing else to install (synthetic data only)</summary>
+
+```bash
+docker build -t black-swan .
+docker run -p 7860:7860 black-swan
+```
+
+Open http://localhost:7860.
+</details>
+
+**Run the tests:** `python -m unittest discover -s tests`, using the Python in `.venv`. Real-data tests skip themselves when no data is present.
 
 **Synthetic mode (the default)**
 - The market comes from [`blackswan/synthetic.py`](blackswan/synthetic.py): a fixed seed, regime switching, GARCH-style volatility and correlation spikes. Its 49 sectors carry familiar industry names (seven groups of seven, such as Semiconductors or Railroads), which are display labels only: the groups are statistically identical and the names say nothing about how those industries behave in real markets (DECISIONS D-021).

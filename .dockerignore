@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+**/__pycache__
+**/node_modules
+web/dist
+data
+runs
+*.zip
+*.bundle
+docs/*.pdf
+docs/reviews/screenshots
