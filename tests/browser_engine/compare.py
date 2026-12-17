@@ -5,10 +5,13 @@ Status codes, structure, strings and every integer must match exactly. Floating-
 rounding between NumPy builds (relative difference at most 1e-6, far below anything the interface displays)."""
 import json
 import sys
+from pathlib import Path
 
-from fastapi.testclient import TestClient
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))     # the repository root, wherever this is run from
 
-from api.main import app
+from fastapi.testclient import TestClient  # noqa: E402
+
+from api.main import app  # noqa: E402
 
 TOLERANCE = 1e-6
 client = TestClient(app, raise_server_exceptions=False)
