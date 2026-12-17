@@ -13,7 +13,10 @@ FROM python:3.12-slim
 ENV BLACKSWAN_DATA=synthetic \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PORT=7860
+    PORT=7860 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
 RUN useradd -m -u 1000 user
 WORKDIR /app
 COPY requirements.txt requirements-app.txt ./
